@@ -141,6 +141,25 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 .tier{border-left:6px solid;padding:2px 0 2px 12px;margin:12px 0}
 @media(prefers-reduced-motion:reduce){.sq::after{transition:none}.badge.pop svg{animation:none}}
 @media(min-width:560px){.sq{font-size:14px;padding:6px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--line);color:var(--ink);white-space:nowrap}
+.chip.e{background:var(--e);color:#fff}.chip.m{background:var(--m);color:#1d0b14}.chip.h{background:var(--h);color:#fff}
+.chip.win{background:var(--win);color:#1d0b14}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.li{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px}
+.li.done{box-shadow:inset 4px 0 0 var(--let)}
+.lhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.lhead .in{margin:0;border-color:var(--line)}
+.num{font-weight:900;color:var(--let);min-width:1.6em;text-align:center}
+.ltext{font-weight:500;overflow-wrap:anywhere}
+.sel2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0}
+.sel2 .in{margin:0;border-color:var(--line);padding:8px}
+.lfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0 0}
+.lfoot small{color:var(--soft);font-size:13px}
+.lfoot .in{margin:0;flex:1 1 180px;border-color:var(--line)}
+.li .chal{background:var(--line)}
+#pProg h2{margin:18px 0 10px}#pProg h3{color:var(--head)}
+#detail{margin:10px 0 14px}
 </style>
 </head>
 <body>
@@ -167,68 +186,58 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 
 <section id="app" hidden>
   <div class="top"><h1>2027 Bingo</h1><button class="link" id="signout" type="button">Sign out</button></div>
-  <div class="tabs" role="tablist">
-    <button type="button" role="tab" id="tMine" aria-selected="true">My card</button>
-    <button type="button" role="tab" id="tAll" aria-selected="false">Everyone</button>
-    <button type="button" role="tab" id="tRules" aria-selected="false">Rules</button>
-  </div>
 
-  <div id="vCard">
-    <div class="stats">
-      <div class="stat"><b id="sDone">0</b><span>of 24 done</span></div>
-      <div class="stat"><b id="sLines">0</b><span>bingos of 13</span></div>
-      <div class="stat"><b id="sAway">5</b><span id="sAwayL">from a bingo</span></div>
-    </div>
+  <div id="vHome">
     <div class="card" id="card">
       <div class="cname" id="cname"></div>
       <div class="letters"><div>2</div><div>0</div><div>2</div><div>7</div><div>★</div></div>
       <div class="grid" id="grid"></div>
     </div>
     <p class="banner" id="banner" aria-live="polite"></p>
-    <div class="pts"><b id="pts">0</b><span>points</span></div>
-    <div class="badges" id="badges"></div>
-    <div class="keys"><span><i style="border-color:var(--near)"></i>closest line</span><span><i style="border-color:var(--win);background:var(--win)"></i>a bingo</span><span><b style="color:var(--e)">E</b> easy · <b style="color:var(--m)">M</b> medium · <b style="color:var(--h)">H</b> hard</span></div>
-    <div class="row" id="backRow" hidden><button class="btn ghost" id="back" type="button">Back to everyone</button></div>
+    <div class="panel" id="detail"><b id="dHead"></b><span id="dBody"></span><div id="dAct"></div></div>
 
-    <div class="panel" id="editor" hidden>
-      <label for="nameIn">Your name on the board</label>
-      <input class="in" id="nameIn" maxlength="30" autocomplete="off">
-      <div class="mix" id="mix"></div>
-      <label for="sqIn" id="sqLabel">Pick a square on the card</label>
-      <input class="in" id="sqIn" maxlength="60" autocomplete="off" placeholder="Pick a square first" disabled>
-      <label id="tLbl">How long will it take?</label>
-      <div class="lvl" id="rT" role="group" aria-labelledby="tLbl">
-        <button type="button" data-v="1" aria-pressed="false">A day or a weekend</button>
-        <button type="button" data-v="2" aria-pressed="false">A few weeks</button>
-        <button type="button" data-v="3" aria-pressed="false">Months</button>
-      </div>
-      <label id="dLbl">How hard is it for you?</label>
-      <div class="lvl" id="rD" role="group" aria-labelledby="dLbl">
-        <button type="button" data-v="1" aria-pressed="false">Comfortable</button>
-        <button type="button" data-v="2" aria-pressed="false">A real push</button>
-        <button type="button" data-v="3" aria-pressed="false">A big stretch</button>
-      </div>
-      <p class="lvlout" id="lvlOut"></p>
-      <div id="myChal"></div>
-      <div class="row"><button class="btn ghost" id="prev" type="button">Previous</button><button class="btn ghost" id="next" type="button">Next</button></div>
-      <p class="hint">Make each square specific with one clear finish line, like "Run a 5K race" rather than "Get fit". Its level is the higher of the two answers, so a one-day skydive is still hard. Don't worry about where squares sit: when you lock, the app places them so hard and medium squares are spread across every line.</p>
-      <div class="row"><button class="btn" id="lockBtn" type="button">Lock my card</button></div>
-      <p class="err" id="lockErr" role="alert"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tProg" aria-selected="true">Progress</button>
+      <button type="button" role="tab" id="tList" aria-selected="false">My list</button>
     </div>
-    <div class="panel" id="detail"><b id="dHead">How it works</b><span id="dBody"></span><div id="dAct"></div></div>
-  </div>
 
-  <div id="vAll" hidden>
-    <div class="panel" style="margin:0 0 12px"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
-    <div class="panel" style="margin:0 0 12px" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
-    <h2>Recently completed</h2>
-    <div class="feed" id="feed"></div>
-    <h2>Leaderboard</h2>
-    <div class="board" id="board"></div>
-    <p class="note">Tap a name to see their points, stickers and card. Rows, columns, diagonals and the four corners each count as a bingo, both diagonals make an X bingo, and finishing all 24 squares is a Blackout. Ranked by total points, then by bingos.</p>
+    <div id="pProg">
+      <div class="stats">
+        <div class="stat"><b id="sPts">0</b><span>points</span></div>
+        <div class="stat"><b id="sLines">0</b><span>bingos of 13</span></div>
+        <div class="stat"><b id="sAway">5</b><span id="sAwayL">from a bingo</span></div>
+      </div>
+      <p class="hint" id="closest"></p>
+      <h3>Bingos you've earned</h3>
+      <div class="chips" id="wins"></div>
+      <h3>Your stickers</h3>
+      <div class="badges" id="badges"></div>
+      <h2>Leaderboard</h2>
+      <div class="board" id="board"></div>
+      <h2>Recently completed</h2>
+      <div class="feed" id="feed"></div>
+      <div class="panel" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
+      <div class="panel"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
+      <p><button class="link" id="openRules" type="button">How the game works</button></p>
+    </div>
+
+    <div id="pList" hidden>
+      <div id="listWrite">
+        <label for="nameIn">Your name on the board</label>
+        <input class="in" id="nameIn" maxlength="30" autocomplete="off">
+        <p class="hint" style="margin:0 0 10px">Write 24 goals for 2027. For each one, say how long it takes and how hard it is for you. Its level is the higher of the two. When the mix is 10 easy, 9 medium and 5 hard, lock your list and the app places the goals on your card so every line is fair.</p>
+        <div class="mix" id="mix"></div>
+      </div>
+      <ol class="list" id="list"></ol>
+      <div id="lockBox">
+        <div class="row"><button class="btn" id="lockBtn" type="button">Lock my list</button></div>
+        <p class="err" id="lockErr" role="alert"></p>
+      </div>
+    </div>
   </div>
 
   <div id="vProf" hidden>
+    <div class="row" style="margin:0 0 10px"><button class="btn ghost" id="pfBack" type="button">Back</button></div>
     <div class="prof">
       <h2 id="pfName"></h2>
       <div class="prow">
@@ -237,10 +246,13 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
       </div>
       <div class="badges" id="pfBadges"></div>
     </div>
-    <div class="row"><button class="btn ghost" id="pfBack" type="button">Back to everyone</button><button class="btn ghost" id="pfFull" type="button">See their squares</button></div>
+    <div class="row"><button class="btn ghost" id="pfGoals" type="button">See their goals</button></div>
+    <p class="hint" id="pfHint"></p>
+    <ol class="list" id="pfList" hidden></ol>
   </div>
 
   <div id="vRules" class="rules" hidden>
+    <div class="row" style="margin:0 0 10px"><button class="btn ghost" id="rulesBack" type="button">Back</button></div>
     <h2>The rules</h2>
     <p>Every card gets the same mix so nobody can fill theirs with quick wins: <b>10 easy, 9 medium and 5 hard</b>, plus the free space in the middle.</p>
     <p>Rate every square on two things: how long it takes and how hard it is for you. Its level is the higher of the two.</p>
@@ -258,7 +270,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
       <li>Until a card is locked, anyone in the game can challenge a square's label, with a short note.</li>
       <li>The card's owner answers each challenge by changing the label or keeping it. A card can't lock while a challenge is open.</li>
       <li>A card locks only with all 24 squares written in the right mix. After that the squares and labels can't change.</li>
-      <li>You don't pick where squares go. When you lock, the app places them so every row, column and diagonal gets at most one hard square, and medium squares are spread out too. That way no line is stacked with the tough ones.</li>
+      <li>You write your goals as a list and don't pick where they go. When you lock your list, the app places them so every row, column and diagonal gets at most one hard square, and medium squares are spread out too. That way no line is stacked with the tough ones.</li>
       <li>Stamping starts once your card is locked. Stamp a square only when it's really done.</li>
     </ul>
     <h3>Points</h3>
@@ -272,9 +284,9 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
     <ul id="badgeRules"></ul>
     <h3>Pings and cheers</h3>
     <ul>
-      <li>When someone finishes a square, everyone else in the game gets a ping. Turn pings on or off for yourself on the Everyone tab.</li>
+      <li>When someone finishes a square, everyone else in the game gets a ping. Turn pings on or off for yourself on the Progress tab.</li>
       <li>On iPhone, pings work once 2027 Bingo is on your Home Screen and opened from there.</li>
-      <li>Finished squares show under Recently completed, where you can cheer them.</li>
+      <li>Finished squares show under Recently completed on the Progress tab, where you can cheer them.</li>
     </ul>
     <h3>Winning</h3>
     <ul>
@@ -286,6 +298,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
   </div>
   <p class="note" id="status"></p>
 </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -348,7 +361,7 @@ LINES.push([0,6,12,18,24], [4,8,12,16,20], [0,4,20,24]); // 5 rows, 5 columns, 2
 const ORDER = [...Array(25).keys()].filter(i => i !== 12);
 
 let events = [], cheers = [];
-let sb = null, uid = null, firstName = "", cards = [], chals = [], mine = null, viewing = null, sel = -1, view = "card";
+let sb = null, uid = null, firstName = "", cards = [], chals = [], mine = null;
 
 const blank = code => ({user_id: uid, name: firstName, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, game_code: code});
 function norm(r){
@@ -418,7 +431,7 @@ function full(c){
 let seenGot = null; // stickers already shown on your own card, so new ones can pop in
 function drawBadges(c, s, box = $("badges")){
   box.textContent = "";
-  const mineNow = box.id === "badges" && own(), before = seenGot;
+  const mineNow = box.id === "badges", before = seenGot;
   BADGES.forEach((b, k) => {
     const on = s.got[b.id], el = document.createElement("button"); el.type = "button";
     el.className = "badge" + (on ? " got" : "") + (on && mineNow && before && !before.has(b.id) ? " pop" : "");
@@ -437,159 +450,165 @@ function counts(c){
   return n;
 }
 const label = c => c.name.trim() || "Player";
-const own = () => viewing && mine && viewing.user_id === mine.user_id;
 const chalsFor = (c, i) => chals.filter(x => x.card_user === c.user_id && (i === undefined || x.square === i));
-
-// ---- card ----
+// ---- main screen ----
+let view = "home", tab = "prog", profUser = null, showGoals = false, sel = -1;
 const grid = $("grid");
 for (let i = 0; i < 25; i++){
   const b = document.createElement("button"); b.type = "button"; b.className = "sq" + (i === 12 ? " free on" : ""); b.dataset.i = i;
   const lv = document.createElement("span"); lv.className = "lv";
-  const ch = document.createElement("span"); ch.className = "ch";
   const t = document.createElement("span"); t.className = "t"; t.textContent = i === 12 ? "FREE" : "";
-  b.append(lv, ch, t); grid.append(b);
+  b.append(lv, t); grid.append(b);
 }
 const cells = [...grid.children];
+const LINE_NAMES = ["Row 1", "Row 2", "Row 3", "Row 4", "Row 5", "Column 1", "Column 2", "Column 3", "Column 4", "Column 5", "Diagonal ↘", "Diagonal ↙", "Four corners"];
+function detail(head, body, act){ $("dHead").textContent = head; $("dBody").textContent = body; const a = $("dAct"); a.textContent = ""; if (act) a.append(act); }
+const btn = (text, cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = text; b.onclick = fn; return b; };
+const why = (c, i) => { const r = c.ratings[i] || ""; return okRating(r) ? "Takes " + TIME[r[0]] + ", and it's " + DIFF[r[1]] + (c.user_id === uid ? " for you." : " for them.") : ""; };
 
 function drawCard(){
-  const c = viewing; if (!c) return;
-  const s = full(c), mineNow = own(), writing = mineNow && !c.locked;
+  const c = mine, s = full(c);
   cells.forEach((b, i) => {
     if (i !== 12){
-      const txt = c.squares[i].trim(), on = isOn(c, i), lv = c.levels[i], nch = c.locked ? 0 : chalsFor(c, i).length;
-      b.querySelector(".t").textContent = txt || (writing ? "Tap to write" : "");
-      const l = b.querySelector(".lv"); l.className = "lv " + lv; l.textContent = txt && lv ? lv.toUpperCase() : "";
-      b.querySelector(".ch").textContent = nch ? "!" : "";
-      b.classList.toggle("empty", !txt); b.classList.toggle("on", on);
-      b.classList.toggle("sel", writing && i === sel);
-      b.setAttribute("aria-label", (txt || "Empty square") + (txt && lv ? ", " + NAMES[lv] : "") + (on ? ", done" : "") + (nch ? ", challenged" : ""));
+      const txt = c.locked ? c.squares[i].trim() : "", on = isOn(c, i), lv = c.locked ? c.levels[i] : "";
+      b.querySelector(".t").textContent = txt;
+      const l = b.querySelector(".lv"); l.className = "lv " + lv; l.textContent = lv ? lv.toUpperCase() : "";
+      b.classList.toggle("empty", !txt); b.classList.toggle("on", on); b.classList.toggle("sel", i === sel);
+      b.setAttribute("aria-label", txt ? txt + ", " + NAMES[lv] + (on ? ", done" : ", not done") : "Empty square");
     }
     b.classList.toggle("win", s.win.has(i));
     b.classList.toggle("near", c.locked && s.near.has(i) && !s.win.has(i));
   });
-  $("sDone").textContent = s.done; $("sLines").textContent = s.bingos;
-  $("pts").textContent = s.pts; drawBadges(c, s);
-  $("sAway").textContent = s.away || "★";
-  $("sAwayL").textContent = s.blackout ? "Blackout" : s.away === 1 ? "square from a bingo" : s.away ? "squares from a bingo" : "every line done";
-  $("card").classList.toggle("black", c.locked && s.blackout);
-  const bn = $("banner"); bn.classList.toggle("hit", s.bingos > 0);
-  bn.textContent = !c.locked ? (mineNow ? "Write your card, then lock it to start stamping." : label(c) + " is still writing their card.")
-    : s.blackout ? "BLACKOUT! Every square done." : s.x ? "X bingo!" + (s.bingos > 2 ? " Plus " + (s.bingos - 2) + " more." : "") : s.bingos > 1 ? "Bingo! " + s.bingos + " lines." : s.bingos ? "Bingo!" : s.away === 1 ? "One square from a bingo!" : "";
-  $("cname").textContent = (mineNow ? (c.name.trim() ? c.name.trim() + " (you)" : "Your card") : label(c) + "'s card") + (c.locked ? "" : " · still writing");
   $("card").classList.toggle("writing", !c.locked);
-  $("editor").hidden = !writing; $("backRow").hidden = mineNow;
-  if (writing) drawEditor();
+  $("card").classList.toggle("black", c.locked && s.blackout);
+  $("cname").textContent = c.name.trim() ? c.name.trim() + "'s card" : "Your card";
+  const bn = $("banner"); bn.classList.toggle("hit", s.bingos > 0);
+  bn.textContent = !c.locked ? "" : s.blackout ? "BLACKOUT! Every square done." : s.x ? "X bingo!" : s.bingos > 1 ? "Bingo! " + s.bingos + " lines." : s.bingos ? "Bingo!" : s.away === 1 ? "One square from a bingo!" : "";
+  return s;
 }
+function intro(){
+  if (!mine.locked) detail("Your card is empty for now", "Write your 24 goals under My list and lock them in. The app then places them on your card so every row, column and diagonal is fair.", btn("Go to My list", "btn", () => { setTab("list"); $("pList").scrollIntoView({behavior: "smooth"}); }));
+  else detail("Tap a square", "You'll see the goal in it, and you can mark it complete when it's done.");
+}
+function showSquare(i){
+  const c = mine, txt = c.squares[i].trim(), done = isOn(c, i);
+  sel = i; drawCard();
+  detail(NAMES[c.levels[i]] + " · " + (done ? "done " + fmt(c.marks[i]) : "not done yet"), txt + ". " + why(c, i),
+    btn(done ? "Mark not done" : "Mark complete", done ? "btn ghost" : "btn", () => toggle(i)));
+}
+function toggle(i){
+  const c = mine;
+  if (c.marks[i]) delete c.marks[i]; else c.marks[i] = today();
+  queueNotify(i, !c.marks[i]);
+  drawAll(); showSquare(i); save();
+}
+grid.addEventListener("click", e => {
+  const b = e.target.closest("button.sq"); if (!b) return; const i = +b.dataset.i;
+  if (i === 12) return detail("Free space", "The middle square is already done, and it counts for every line through it.");
+  if (!mine.locked){ intro(); return; }
+  showSquare(i);
+});
+
+function drawProgress(){
+  const s = full(mine);
+  $("sPts").textContent = s.pts; $("sLines").textContent = s.bingos;
+  $("sAway").textContent = mine.locked ? (s.away || "★") : "–";
+  $("sAwayL").textContent = !mine.locked ? "from a bingo" : s.blackout ? "Blackout" : s.away === 1 ? "square from a bingo" : s.away ? "squares from a bingo" : "every line done";
+  const miss = LINES.map(l => l.filter(i => !isOn(mine, i)).length);
+  const open = miss.map((m, k) => [m, k]).filter(([m]) => m > 0).sort((a, b) => a[0] - b[0]);
+  $("closest").textContent = !mine.locked ? "Lock your list to start." : open.length ? "Closest: " + LINE_NAMES[open[0][1]] + ", " + open[0][0] + (open[0][0] === 1 ? " square to go. It's outlined in blue on your card." : " squares to go. It's outlined in blue on your card.") : "Every line is done.";
+  const wins = $("wins"); wins.textContent = "";
+  const got = LINES.map((l, k) => k).filter(k => miss[k] === 0).map(k => LINE_NAMES[k]);
+  if (s.x) got.push("X bingo"); if (s.blackout) got.push("Blackout");
+  if (!got.length){ const p = document.createElement("p"); p.className = "hint"; p.style.margin = "0"; p.textContent = "None yet."; wins.append(p); }
+  for (const g of got){ const sp = document.createElement("span"); sp.className = "chip win"; sp.textContent = g; wins.append(sp); }
+  drawBadges(mine, s);
+  drawBoard(); drawFeed(); drawNotif();
+  $("codeShow").textContent = mine.game_code;
+}
+
+// ---- my list ----
 let lockArmed = false;
-function drawEditor(){
-  if (document.activeElement !== $("nameIn")) $("nameIn").value = mine.name;
-  const n = counts(mine);
-  $("mix").textContent = "";
+function rowMeta(li, c, i){
+  const lv = levelOf(c.ratings[i]);
+  const chip = li.querySelector(".chip"); chip.className = "chip" + (lv ? " " + lv : ""); chip.textContent = lv ? NAMES[lv] : "No level yet";
+  const box = li.querySelector(".chals"); box.textContent = "";
+  for (const x of chalsFor(c, i)){
+    const d = document.createElement("div"); d.className = "chal";
+    d.textContent = (x.by_user === uid ? "You" : x.by_name || "Someone") + " challenged this level" + (x.note ? ": " + x.note : ".");
+    if (c.user_id === uid) d.append(document.createElement("br"), btn("Keep my level", "btn", () => clearChal(x.id)));
+    else if (x.by_user === uid) d.append(document.createElement("br"), btn("Take back my challenge", "btn ghost", () => clearChal(x.id)));
+    box.append(d);
+  }
+}
+function drawMix(){
+  const n = counts(mine); $("mix").textContent = "";
   for (const k of ["e", "m", "h"]){
     const d = document.createElement("div"); d.className = n[k] === MIX[k] ? "ok" : n[k] > MIX[k] ? "over" : "";
-    const b = document.createElement("b"); b.textContent = n[k] + " / " + MIX[k];
-    d.append(b, NAMES[k]); $("mix").append(d);
-  }
-  const si = $("sqIn");
-  if (sel < 0){ si.value = ""; si.disabled = true; $("sqLabel").textContent = "Pick a square on the card"; }
-  else {
-    si.disabled = false; if (document.activeElement !== si) si.value = mine.squares[sel];
-    $("sqLabel").textContent = "Square " + (ORDER.indexOf(sel) + 1) + " of 24";
-  }
-  const rt = sel >= 0 ? mine.ratings[sel] || "" : "";
-  $("rT").querySelectorAll("button").forEach(b => { b.disabled = sel < 0; b.setAttribute("aria-pressed", rt[0] === b.dataset.v); });
-  $("rD").querySelectorAll("button").forEach(b => { b.disabled = sel < 0; b.setAttribute("aria-pressed", rt[1] === b.dataset.v); });
-  const out = $("lvlOut"); out.textContent = "";
-  if (sel >= 0){
-    const lv = levelOf(rt);
-    if (lv){ const sp = document.createElement("span"); sp.style.background = COL[lv]; sp.textContent = NAMES[lv]; out.append("Level: ", sp); }
-    else out.textContent = "Answer both questions to set the level.";
-  }
-  const box = $("myChal"); box.textContent = "";
-  if (sel >= 0) for (const x of chalsFor(mine, sel)){
-    const d = document.createElement("div"); d.className = "chal";
-    d.textContent = (x.by_name || "Someone") + " challenged this label" + (x.note ? ": " + x.note : ".");
-    const k = document.createElement("button"); k.type = "button"; k.className = "btn"; k.style.marginTop = "6px"; k.textContent = "Keep my label";
-    k.onclick = () => clearChal(x.id);
-    d.append(document.createElement("br"), k); box.append(d);
+    const b = document.createElement("b"); b.textContent = n[k] + " / " + MIX[k]; d.append(b, NAMES[k]); $("mix").append(d);
   }
   const open = chalsFor(mine).length;
   const ready = n.filled === 24 && n.unlabeled === 0 && n.e === MIX.e && n.m === MIX.m && n.h === MIX.h && !open;
   $("lockBtn").disabled = !ready;
-  if (!lockArmed) $("lockErr").textContent = ready ? "" : n.filled < 24 ? (24 - n.filled) + " squares left to write." : n.unlabeled ? n.unlabeled + " squares still need both answers." : open ? "Answer the " + (open === 1 ? "challenge" : open + " challenges") + " marked ! first." : "Match the mix: 10 easy, 9 medium, 5 hard.";
+  if (!lockArmed) $("lockErr").textContent = ready ? "" : n.filled < 24 ? (24 - n.filled) + " goals left to write." : n.unlabeled ? n.unlabeled + " goals still need both answers." : open ? "Answer the " + (open === 1 ? "challenge" : open + " challenges") + " on your list first." : "Match the mix: 10 easy, 9 medium, 5 hard.";
 }
-function detail(head, body, act){ $("dHead").textContent = head; $("dBody").textContent = body; const a = $("dAct"); a.textContent = ""; if (act) a.append(act); }
-function pick(i){ sel = i; drawCard(); $("sqIn").focus(); }
-grid.addEventListener("click", e => {
-  const b = e.target.closest("button.sq"); if (!b) return; const i = +b.dataset.i;
-  if (i === 12) return detail("Free space", "The middle square counts for every line through it.");
-  const c = viewing, txt = c.squares[i].trim(), lv = c.levels[i];
-  if (!own()) return showOther(c, i);
-  if (!c.locked) return pick(i);
-  if (!txt) return;
-  if (c.marks[i]) delete c.marks[i]; else c.marks[i] = today();
-  queueNotify(i, !c.marks[i]);
-  drawCard(); detail(c.marks[i] ? "Done " + fmt(c.marks[i]) : "Stamp taken off", txt + (lv ? " (" + NAMES[lv] + ")" : "")); save();
+const opts = (o, ph) => `<option value="">${ph}</option>` + Object.entries(o).map(([v, t]) => `<option value="${v}">${t[0].toUpperCase() + t.slice(1)}</option>`).join("");
+function drawList(){
+  const c = mine, list = $("list");
+  if (list.contains(document.activeElement)){ list.querySelectorAll(".li").forEach(li => rowMeta(li, c, +li.dataset.i)); drawMix(); return; }
+  list.textContent = "";
+  $("listWrite").hidden = c.locked; $("lockBox").hidden = c.locked;
+  if (!c.locked && document.activeElement !== $("nameIn")) $("nameIn").value = c.name;
+  ORDER.forEach((i, k) => {
+    const li = document.createElement("li"); li.className = "li"; li.dataset.i = i;
+    if (!c.locked){
+      li.innerHTML = `<div class="lhead"><span class="num">${k + 1}</span><input class="in" maxlength="60" autocomplete="off" aria-label="Goal ${k + 1}" placeholder="Goal ${k + 1}"><span class="chip"></span></div>
+        <div class="sel2"><select class="in" data-w="0" aria-label="How long will goal ${k + 1} take">${opts(TIME, "How long?")}</select><select class="in" data-w="1" aria-label="How hard is goal ${k + 1} for you">${opts(DIFF, "How hard?")}</select></div><div class="chals"></div>`;
+      li.querySelector("input").value = c.squares[i];
+      const r = c.ratings[i] || "  ";
+      li.querySelector('[data-w="0"]').value = r[0].trim(); li.querySelector('[data-w="1"]').value = r[1].trim();
+    } else {
+      const done = isOn(c, i);
+      li.innerHTML = `<div class="lhead"><span class="num">${done ? "✓" : k + 1}</span><span class="ltext"></span><span class="chip"></span></div><div class="lfoot"><small></small></div><div class="chals"></div>`;
+      li.querySelector(".ltext").textContent = c.squares[i];
+      li.querySelector("small").textContent = done ? "Done " + fmt(c.marks[i]) : "Not done yet";
+      li.querySelector(".lfoot").append(btn(done ? "Mark not done" : "Mark complete", done ? "btn ghost" : "btn", () => toggle(i)));
+      if (done) li.classList.add("done");
+    }
+    rowMeta(li, c, i); list.append(li);
+  });
+  if (!c.locked) drawMix();
+}
+$("list").addEventListener("input", e => {
+  const li = e.target.closest(".li"); if (!li || mine.locked) return; const i = +li.dataset.i;
+  if (e.target.tagName === "INPUT"){ mine.squares[i] = e.target.value; drawMix(); save(); }
 });
-function showOther(c, i){
-  const txt = c.squares[i].trim(), lv = c.levels[i];
-  const head = !txt ? "Empty square" : (lv ? NAMES[lv] : "No label yet") + (c.locked ? (isOn(c, i) ? " · done " + fmt(c.marks[i]) : " · not done yet") : "");
-  const rt = c.ratings[i] || "", why = okRating(rt) ? " Takes " + TIME[rt[0]] + ", and it's " + DIFF[rt[1]] + " for them." : "";
-  if (c.locked || !txt) return detail(head, txt ? txt + "." + why : "Nothing written here yet.");
-  const mineCh = chals.find(x => x.card_user === c.user_id && x.square === i && x.by_user === uid);
-  const box = document.createElement("div");
-  if (mineCh){
-    const p = document.createElement("p"); p.className = "hint"; p.textContent = "You challenged this label.";
-    const u = document.createElement("button"); u.type = "button"; u.className = "btn ghost"; u.textContent = "Take back my challenge"; u.onclick = () => clearChal(mineCh.id, () => showOther(c, i));
-    box.append(p, u);
-  } else {
-    const l = document.createElement("label"); l.htmlFor = "chNote"; l.textContent = "Think the label is off? Say why (optional)"; l.style.marginTop = "10px";
-    const inp = document.createElement("input"); inp.className = "in"; inp.id = "chNote"; inp.maxLength = 200; inp.autocomplete = "off"; inp.placeholder = "This feels more like easy";
-    const go = document.createElement("button"); go.type = "button"; go.className = "btn"; go.textContent = "Challenge this label";
-    go.onclick = async () => {
-      go.disabled = true;
-      const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, by_name: mine.name.trim() || firstName, note: inp.value.trim().slice(0, 200), created: Date.now()});
-      if (error){ go.disabled = false; setStatus("That challenge didn't save. The card may be locked now."); return; }
-      await load(); showOther(viewing, i);
-    };
-    box.append(l, inp, go);
-  }
-  const others = chalsFor(c, i).filter(x => x.by_user !== uid);
-  if (others.length){ const p = document.createElement("p"); p.className = "hint"; p.textContent = others.length + " other " + (others.length === 1 ? "person has" : "people have") + " challenged it too."; box.append(p); }
-  detail(head, txt + "." + why, box);
-}
-async function clearChal(id, then){
+$("list").addEventListener("change", e => {
+  const li = e.target.closest(".li"); if (!li || mine.locked || e.target.tagName !== "SELECT") return; const i = +li.dataset.i;
+  const cur = mine.ratings[i] || "  ", w = +e.target.dataset.w, v = e.target.value || " ";
+  const r = w === 0 ? v + cur[1] : cur[0] + v, before = mine.levels[i];
+  mine.ratings[i] = r.trim() ? r : ""; mine.levels[i] = levelOf(r);
+  rowMeta(li, mine, i); drawMix(); save();
+  // a new level answers any challenge on it
+  const ids = mine.levels[i] !== before ? chalsFor(mine, i).map(x => x.id) : [];
+  if (ids.length) sb.from("bingo_challenges").delete().in("id", ids).then(({error}) => { if (!error){ chals = chals.filter(x => !ids.includes(x.id)); rowMeta(li, mine, i); drawMix(); } });
+});
+$("nameIn").addEventListener("input", e => { mine.name = e.target.value.slice(0, 30); drawCard(); save(); });
+async function clearChal(id){
   const {error} = await sb.from("bingo_challenges").delete().eq("id", id);
   if (error){ setStatus("That didn't save. Check your connection and try again."); return; }
-  chals = chals.filter(x => x.id !== id); drawCard(); if (then) then();
+  chals = chals.filter(x => x.id !== id); drawAll();
 }
-$("sqIn").addEventListener("input", e => { if (sel < 0) return; if (mine.squares[sel] !== e.target.value){ mine.squares[sel] = e.target.value; drawCard(); save(); } });
-$("sqIn").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); step(1); } });
-$("nameIn").addEventListener("input", e => { mine.name = e.target.value.slice(0, 30); drawCard(); save(); });
-function rate(which, e){
-  const b = e.target.closest("button"); if (!b || sel < 0) return;
-  const at = sel, cur = mine.ratings[at] || "  ";
-  const r = which === 0 ? b.dataset.v + (cur[1] || " ") : (cur[0] || " ") + b.dataset.v;
-  const before = mine.levels[at];
-  mine.ratings[at] = r; mine.levels[at] = levelOf(r);
-  drawCard(); save();
-  // a new level answers any challenge on it
-  const ids = mine.levels[at] !== before ? chalsFor(mine, at).map(x => x.id) : [];
-  if (ids.length) sb.from("bingo_challenges").delete().in("id", ids).then(({error}) => { if (!error){ chals = chals.filter(x => !ids.includes(x.id)); drawCard(); } });
-}
-$("rT").addEventListener("click", e => rate(0, e));
-$("rD").addEventListener("click", e => rate(1, e));
-function step(d){ const k = ORDER.indexOf(sel); pick(ORDER[(k + d + 24) % 24]); }
-$("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
 $("lockBtn").addEventListener("click", async () => {
-  if (!lockArmed){ lockArmed = true; $("lockBtn").textContent = "Tap again to lock"; $("lockErr").textContent = "The app will place your squares, and after that they can't change."; setTimeout(() => { if (!lockArmed) return; lockArmed = false; $("lockBtn").textContent = "Lock my card"; drawCard(); }, 5000); return; }
-  lockArmed = false; $("lockBtn").textContent = "Lock my card"; $("lockBtn").disabled = true;
+  if (!lockArmed){ lockArmed = true; $("lockBtn").textContent = "Tap again to lock"; $("lockErr").textContent = "The app will place your goals on your card, and after that they can't change."; setTimeout(() => { if (!lockArmed) return; lockArmed = false; $("lockBtn").textContent = "Lock my list"; drawMix(); }, 5000); return; }
+  lockArmed = false; $("lockBtn").textContent = "Lock my list"; $("lockBtn").disabled = true;
   await flush();
   const placed = arrange(mine);
   const {error} = await sb.from("bingo_cards").update({squares: placed.squares, levels: placed.levels, ratings: placed.ratings, locked: true}).eq("user_id", uid);
-  if (error){ await load(); $("lockErr").textContent = /challenge/i.test(error.message) ? "Someone just challenged a square. Answer it, then lock." : /24 squares/i.test(error.message) ? "The card needs 24 squares: 10 easy, 9 medium and 5 hard." : "Locking didn't work. Check your connection and try again."; return; }
-  sel = -1; await load();
-  detail("Card locked", "Tap a square when it's done to stamp it, and tap again to take the stamp off.");
+  if (error){ await load(); $("lockErr").textContent = /challenge/i.test(error.message) ? "Someone just challenged a goal. Answer it, then lock." : /24 squares/i.test(error.message) ? "The list needs 24 goals: 10 easy, 9 medium and 5 hard." : "Locking didn't work. Check your connection and try again."; return; }
+  sel = -1; await load(); setTab("prog");
+  detail("Your card is locked in", "Your goals are on the card. Tap a square to see it and mark it complete.");
+  scrollTo({top: 0, behavior: "smooth"});
 });
 
 // ---- placing squares on lock ----
@@ -625,10 +644,10 @@ function arrange(c){
 
 for (const b of BADGES){ const li = document.createElement("li"); li.textContent = b.name + ": " + b.desc; $("badgeRules").append(li); }
 
-// ---- everyone ----
+// ---- leaderboard and profiles ----
 function drawBoard(){
   const list = cards.map(c => ({c, s: full(c)}))
-    .sort((a, b) => (b.c.locked - a.c.locked) || b.s.pts - a.s.pts || b.s.bingos - a.s.bingos || a.s.away - b.s.away || b.s.done - a.s.done || label(a.c).localeCompare(label(b.c)));
+    .sort((a, b) => (b.c.locked - a.c.locked) || b.s.pts - a.s.pts || b.s.bingos - a.s.bingos || label(a.c).localeCompare(label(b.c)));
   const board = $("board"); board.textContent = "";
   list.forEach(({c, s}, k) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "player";
@@ -639,52 +658,88 @@ function drawBoard(){
     const n = document.createElement("span"); n.className = "pname"; n.textContent = label(c);
     if (c.user_id === uid){ const y = document.createElement("span"); y.className = "you"; y.textContent = "you"; n.append(y); }
     const l = document.createElement("span"); l.className = "pline" + (s.bingos && c.locked ? " hit" : "");
-    const nch = chalsFor(c).length;
+    const nch = c.locked ? 0 : chalsFor(c).length;
     l.textContent = !c.locked ? "Still writing · " + counts(c).filled + " of 24 written" + (nch ? " · " + nch + " challenged" : "")
-      : s.blackout ? "★ Blackout · all 24 done · 13 bingos" : (s.x ? "X bingo · " : "") + (s.bingos ? "Bingo" + (s.bingos > 1 ? " x" + s.bingos : "") + " · " : "") + (s.away ? s.away + (s.away === 1 ? " square" : " squares") + " from " + (s.bingos ? "the next" : "a bingo") : "every line done") + " · " + s.done + " of 24 done";
-    if (c.locked && s.nBadges) l.textContent = s.nBadges + (s.nBadges === 1 ? " badge · " : " badges · ") + l.textContent;
-    const pp = document.createElement("span"); pp.className = "ppts"; pp.textContent = s.pts; const sm = document.createElement("small"); sm.textContent = "points"; pp.append(sm);
+      : s.blackout ? "★ Blackout" : (s.x ? "X bingo · " : "") + (s.bingos ? s.bingos + (s.bingos === 1 ? " bingo · " : " bingos · ") : "") + (s.away ? s.away + " from " + (s.bingos ? "the next" : "a bingo") : "");
     t.append(n, document.createElement("br"), l);
-    if (s.nBadges){ const mb = document.createElement("span"); mb.className = "mb"; mb.innerHTML = BADGES.map((x, k) => s.got[x.id] ? x.svg.replace("<svg ", `<svg style="transform:rotate(${TILT[k]}deg)" `) : "").join(""); t.append(mb); }
+    if (s.nBadges){ const mb = document.createElement("span"); mb.className = "mb"; mb.innerHTML = BADGES.map((x, j) => s.got[x.id] ? x.svg.replace("<svg ", `<svg style="transform:rotate(${TILT[j]}deg)" `) : "").join(""); t.append(mb); }
+    const pp = document.createElement("span"); pp.className = "ppts"; pp.textContent = s.pts; const sm = document.createElement("small"); sm.textContent = "points"; pp.append(sm);
     b.append(r, m, t, pp);
-    b.onclick = () => profile(c);
+    b.onclick = () => { if (c.user_id === uid){ scrollTo({top: 0, behavior: "smooth"}); return; } profUser = c.user_id; showGoals = false; show("prof"); };
     board.append(b);
   });
 }
-function openCard(c){ viewing = c; show("card"); detail(label(c) + "'s card", c.user_id === uid ? "This is your card." : c.locked ? "Tap a square to read it." : "Tap a square to read it. If a label looks off, you can challenge it until they lock their card."); }
-let profUser = null;
-function profile(c){
-  profUser = c.user_id; show("prof");
-}
 function drawProfile(){
-  const c = cards.find(x => x.user_id === profUser); if (!c) return show("all");
+  const c = cards.find(x => x.user_id === profUser); if (!c) return show("home");
   const s = full(c);
-  $("pfName").textContent = label(c) + (c.user_id === uid ? " (you)" : "");
+  $("pfName").textContent = label(c);
   $("pfPts").textContent = s.pts;
-  $("pfStat").textContent = !c.locked ? "Still writing their card." :
+  $("pfStat").textContent = !c.locked ? "Still writing their list." :
     (s.blackout ? "Blackout! " : s.x ? "X bingo. " : "") + s.bingos + (s.bingos === 1 ? " bingo · " : " bingos · ") + s.done + " of 24 done" + (s.away ? " · " + s.away + " from the next bingo" : "");
   const g = $("pfCard"); g.textContent = "";
   for (let i = 0; i < 25; i++){ const d = document.createElement("i"); if (isOn(c, i)) d.className = "on"; if (s.win.has(i)) d.className = "win"; else if (c.locked && s.near.has(i)) d.classList.add("near"); if (i === 12) d.textContent = "★"; g.append(d); }
   drawBadges(c, s, $("pfBadges"));
   const st = c.locked ? streak(c) : 0;
   $("pfStreak").textContent = !c.locked ? "" : st ? "🔥 " + st + "-month streak" : "No monthly streak right now.";
-  $("pfFull").onclick = () => openCard(c);
+  $("pfGoals").textContent = showGoals ? "Hide their goals" : "See their goals";
+  $("pfHint").textContent = showGoals && !c.locked ? "If a level looks off, challenge it before they lock their list." : "";
+  const list = $("pfList"); list.hidden = !showGoals;
+  if (!showGoals || list.contains(document.activeElement)) return;
+  list.textContent = "";
+  ORDER.forEach((i, k) => {
+    const txt = c.squares[i].trim(); if (!txt) return;
+    const li = document.createElement("li"); li.className = "li" + (isOn(c, i) ? " done" : "");
+    li.innerHTML = `<div class="lhead"><span class="num">${isOn(c, i) ? "✓" : k + 1}</span><span class="ltext"></span><span class="chip"></span></div><div class="lfoot"><small></small></div><div class="chals"></div>`;
+    li.querySelector(".ltext").textContent = txt;
+    li.querySelector("small").textContent = (c.locked ? (isOn(c, i) ? "Done " + fmt(c.marks[i]) + ". " : "Not done yet. ") : "") + why(c, i);
+    rowMeta(li, c, i);
+    if (!c.locked && !chals.some(x => x.card_user === c.user_id && x.square === i && x.by_user === uid)){
+      li.querySelector(".lfoot").append(btn("Challenge level", "btn ghost", () => challengeForm(li, c, i)));
+    }
+    list.append(li);
+  });
+  if (!list.children.length){ const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nothing written yet."; list.append(p); }
 }
-$("pfBack").onclick = () => $("tAll").onclick();
+function challengeForm(li, c, i){
+  const foot = li.querySelector(".lfoot"); foot.textContent = "";
+  const inp = document.createElement("input"); inp.className = "in"; inp.maxLength = 200; inp.autocomplete = "off"; inp.placeholder = "Why? (optional)"; inp.setAttribute("aria-label", "Why you're challenging this level");
+  const go = btn("Send challenge", "btn", async () => {
+    go.disabled = true;
+    const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, by_name: (mine.name.trim() || firstName).slice(0, 30), note: inp.value.trim().slice(0, 200), created: Date.now()});
+    if (error){ go.disabled = false; setStatus("That challenge didn't save. They may have just locked their list."); return; }
+    document.activeElement?.blur(); await load();
+  });
+  foot.append(inp, go); inp.focus();
+}
+$("pfGoals").onclick = () => { showGoals = !showGoals; drawProfile(); };
+$("pfBack").onclick = () => show("home");
+$("openRules").onclick = () => show("rules");
+$("rulesBack").onclick = () => show("home");
+
+// ---- views and tabs ----
+function setTab(t){
+  tab = t;
+  $("pProg").hidden = t !== "prog"; $("pList").hidden = t !== "list";
+  $("tProg").setAttribute("aria-selected", t === "prog"); $("tList").setAttribute("aria-selected", t === "list");
+  if (t === "list") drawList(); else drawProgress();
+}
+$("tProg").onclick = () => setTab("prog");
+$("tList").onclick = () => setTab("list");
 function show(which){
   view = which;
-  $("vCard").hidden = which !== "card"; $("vAll").hidden = which !== "all"; $("vRules").hidden = which !== "rules"; $("vProf").hidden = which !== "prof";
-  $("tMine").setAttribute("aria-selected", which === "card" && !!own()); $("tAll").setAttribute("aria-selected", which === "all"); $("tRules").setAttribute("aria-selected", which === "rules");
-  if (which === "all"){ drawBoard(); drawFeed(); drawNotif(); } if (which === "card") drawCard(); if (which === "prof") drawProfile();
+  $("vHome").hidden = which !== "home"; $("vProf").hidden = which !== "prof"; $("vRules").hidden = which !== "rules";
+  if (which !== "home") scrollTo({top: 0});
+  drawAll();
 }
-function intro(){
-  if (!mine.locked) detail("Write your card", "Tap a square, type a resolution and pick easy, medium or hard. Lock your card when the mix is right to start stamping. The Rules tab says what counts as each.");
-  else detail("How it works", "Tap a square when it's done to stamp it, and tap again to take the stamp off.");
+function drawAll(){
+  if (!mine) return;
+  if (view === "home"){ drawCard(); if (tab === "list") drawList(); else drawProgress(); }
+  else if (view === "prof") drawProfile();
 }
-$("tMine").onclick = () => { viewing = mine; if (!mine.locked && sel < 0) sel = ORDER.find(i => !mine.squares[i].trim()) ?? ORDER[0]; show("card"); intro(); };
-$("tAll").onclick = () => { show("all"); load(); };
-$("tRules").onclick = () => show("rules");
-$("back").onclick = () => $("tAll").onclick();
+function goHome(){
+  view = "home"; $("vHome").hidden = false; $("vProf").hidden = true; $("vRules").hidden = true;
+  setTab(mine.locked ? "prog" : "list"); drawCard(); intro();
+}
 
 // ---- pings ----
 const VAPID = "BNet2pKfguFRhmJ4u8JLqb9KBsKU5KRuSBF-RBneMQytaAdPN4r25Bofguedx8M01wPwta2boz4j6IhsYU_uXqU";
@@ -799,9 +854,7 @@ async function load(){
   if (!me || !me.game_code){ mine = null; showJoin(); return false; }
   if (!timer && !busy) mine = me; else mine.locked = me.locked;
   cards = rows.filter(r => r.user_id !== uid && r.game_code === mine.game_code); cards.push(mine);
-  $("codeShow").textContent = mine.game_code;
-  if (!viewing || viewing.user_id === uid) viewing = mine; else viewing = cards.find(c => c.user_id === viewing.user_id) || mine;
-  if (view === "all"){ drawBoard(); drawFeed(); drawNotif(); } else if (view === "card") drawCard(); else if (view === "prof") drawProfile();
+  drawAll();
   return true;
 }
 
@@ -814,7 +867,7 @@ async function enter(code){
   const {error} = await sb.from("bingo_cards").upsert({user_id: uid, game_code: code, name: mine.name, squares: mine.squares, levels: mine.levels, ratings: mine.ratings, marks: {}, updated: Date.now()});
   if (error){ $("joinErr").textContent = "That didn't save. Check your connection and try again."; return; }
   $("join").hidden = true; $("app").hidden = false;
-  if (await load()) $("tMine").onclick();
+  if (await load()) goHome();
 }
 $("joinBtn").addEventListener("click", async () => {
   const code = $("codeIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -876,16 +929,16 @@ async function boot(){
   firstName = String(u.user_metadata?.given_name || u.user_metadata?.full_name || u.user_metadata?.name || "").trim().split(/\s+/)[0].slice(0, 30);
   $("gate").hidden = true;
   setStatus("Loading cards…");
-  if (await load()){ $("join").hidden = true; $("app").hidden = false; setStatus(""); $("tMine").onclick(); }
+  if (await load()){ $("join").hidden = true; $("app").hidden = false; setStatus(""); goHome(); }
 }
 async function signOut(){
   try { await sb.auth.signOut(); } catch {}
-  uid = null; cards = []; chals = []; events = []; cheers = []; mine = null; seenGot = null; viewing = null; sel = -1; view = "card"; gate();
+  uid = null; cards = []; chals = []; events = []; cheers = []; mine = null; seenGot = null; sel = -1; view = "home"; tab = "prog"; gate();
 }
 $("signout").addEventListener("click", signOut);
 $("signout2").addEventListener("click", signOut);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && uid && mine) load(); });
-setInterval(() => { if (uid && mine && !document.hidden && view !== "rules") load(); }, 30000);
+setInterval(() => { if (uid && mine && !document.hidden && view !== "rules" && !document.activeElement?.closest?.(".li,#nameIn")) load(); }, 30000);
 boot();
 }
 </script>

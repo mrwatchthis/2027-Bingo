@@ -1,6 +1,6 @@
 # 2027 Bingo
 
-A 2027 resolutions bingo game for friends. Everyone signs in with Google, joins a game with a code, writes their own 5 by 5 card (10 easy, 9 medium, 5 hard, free space in the middle), locks it, and stamps squares as they finish them.
+A 2027 resolutions bingo game for friends. Everyone signs in with Google and joins a game with a code. Under My list you write 24 goals (10 easy, 9 medium, 5 hard) and lock them; the app then places them on your 5 by 5 card around the free space so every line is fair. Tap a square to see it and mark it complete. The Progress tab has the leaderboard, your stickers and your bingos.
 
 - Bingos: rows, columns, diagonals and the four corners, plus X bingo (both diagonals) and Blackout (all 24).
 - Points, 15 sticker badges, a leaderboard, profiles, cheers and monthly streaks.
