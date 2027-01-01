@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="2027 Bingo">
 <title>2027 Bingo</title>
+<script>try{const t=localStorage.getItem("bingo2027.theme");if(t&&t!=="pink")document.documentElement.dataset.color=t}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -26,6 +27,15 @@
 --dab:light-dark(rgba(200,29,94,.85),rgba(255,92,150,.8));
 --win:#ffd23f;--near:#2bb3ff;
 --e:#2f9e6a;--m:#e08a00;--h:#7b3fe4}
+/* Appearance: each person's main color, picked in Settings */
+:root[data-color=black]{--bg:#141218;--band:#2a2533;--head:#fff;--let:#ff5c96;--btnInk:#141218}
+:root[data-color=white]{--bg:#f4f1f6;--band:#e3dbe8;--head:#1d0b14;--let:#c81d5e;--btnInk:#fff}
+:root[data-color=white] .banner.hit,:root[data-color=white] .err{color:#c81d5e}
+:root[data-color=red]{--bg:#c62828;--band:#9e1c1c;--head:#fff;--let:#c62828}
+:root[data-color=orange]{--bg:#c2410c;--band:#9a3412;--head:#fff;--let:#c2410c}
+:root[data-color=green]{--bg:#1e8449;--band:#166a3a;--head:#fff;--let:#1e8449}
+:root[data-color=blue]{--bg:#1d5fd1;--band:#164aa6;--head:#fff;--let:#1d5fd1}
+:root[data-color=purple]{--bg:#6a3fd1;--band:#5330a8;--head:#fff;--let:#6a3fd1}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--head);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 main{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -44,10 +54,15 @@ button{font:inherit;cursor:pointer}
 .menu button:hover{background:var(--line)}
 .menu svg{width:20px;height:20px;flex:none}
 #vSettings .panel{margin:0 0 12px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.swatch{min-height:64px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink);font:700 13px/1.2 Rubik,system-ui,sans-serif;display:grid;justify-items:center;gap:4px;padding:8px 4px}
+.swatch i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.swatch[aria-pressed=true]{border-color:var(--win)}
+.swatch:focus-visible{outline:3px solid var(--win);outline-offset:2px}
 .link{background:none;border:0;color:var(--head);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
 .tabs{display:flex;gap:6px;margin:0 0 12px}
 .tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid var(--head);background:transparent;color:var(--head);font-weight:700;padding:0 6px}
-.tabs button[aria-selected=true]{background:var(--head);color:#1d0b14}
+.tabs button[aria-selected=true]{background:var(--head);color:var(--btnInk,#1d0b14)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .stat{background:var(--band);border-radius:14px;padding:8px 10px}
 .stat b{display:block;font-size:26px;font-weight:900;line-height:1.1}
@@ -95,7 +110,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 .in{width:100%;font:16px Rubik,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid transparent;background:var(--card);color:var(--ink);min-height:44px;margin:0 0 10px}
 .in:focus{outline:none;border-color:var(--win)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--head);color:#1d0b14;font-weight:700}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--head);color:var(--btnInk,#1d0b14);font-weight:700}
 .btn.ghost{background:transparent;color:var(--head);border:2px solid var(--head)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,.tabs button:focus-visible,.player:focus-visible,.lvl button:focus-visible{outline:3px solid var(--win);outline-offset:2px}
@@ -269,6 +284,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
   <div id="vSettings" hidden>
     <div class="row" style="margin:0 0 10px"><button class="btn ghost" id="setBack" type="button">Back</button></div>
     <h2>Settings</h2>
+    <div class="panel"><b>Appearance</b><span>Pick the main color for your app.</span><div class="swatches" id="swatches" role="group" aria-label="Main color"></div></div>
     <div class="panel"><label for="setName">Your name on the board</label><input class="in" id="setName" maxlength="30" autocomplete="off" style="margin:0"></div>
     <div class="panel" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
     <div class="panel" id="codePanel"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
@@ -389,7 +405,7 @@ const ORDER = [...Array(25).keys()].filter(i => i !== 12);
 let events = [], cheers = [];
 let sb = null, uid = null, firstName = "", cards = [], chals = [], mine = null;
 
-const blank = code => ({user_id: uid, name: firstName, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, game_code: code});
+const blank = code => ({user_id: uid, name: firstName, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, theme: "pink", game_code: code});
 function norm(r){
   const sq = Array.isArray(r.squares) ? r.squares : [], lv = Array.isArray(r.levels) ? r.levels : [], rt = Array.isArray(r.ratings) ? r.ratings : [];
   return {user_id: r.user_id, game_code: typeof r.game_code === "string" ? r.game_code : "", name: typeof r.name === "string" ? r.name : "",
@@ -397,7 +413,7 @@ function norm(r){
     levels: Array.from({length: 25}, (_, i) => MIX[lv[i]] ? lv[i] : ""),
     ratings: Array.from({length: 25}, (_, i) => typeof rt[i] === "string" && /^[123 ][123 ]$/.test(rt[i]) ? rt[i] : ""),
     marks: r.marks && typeof r.marks === "object" && !Array.isArray(r.marks) ? {...r.marks} : {},
-    locked: !!r.locked, notify: r.notify !== false};
+    locked: !!r.locked, notify: r.notify !== false, theme: typeof r.theme === "string" ? r.theme : "pink"};
 }
 const isOn = (c, i) => i === 12 || (c.locked && !!c.marks[i] && !!c.squares[i].trim());
 function score(c){
@@ -769,7 +785,28 @@ function drawAll(){
   else if (view === "prof") drawProfile();
   else if (view === "settings") drawSettings();
 }
+const THEMES = [["pink","Pink","#c81d5e"],["black","Black","#141218"],["white","White","#f4f1f6"],["red","Red","#c62828"],["orange","Orange","#c2410c"],["green","Green","#1e8449"],["blue","Blue","#1d5fd1"],["purple","Purple","#6a3fd1"]];
+function applyTheme(t){
+  if (!THEMES.some(x => x[0] === t)) t = "pink";
+  if (t === "pink") delete document.documentElement.dataset.color; else document.documentElement.dataset.color = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find(x => x[0] === t)[2]);
+  try { localStorage.setItem("bingo2027.theme", t); } catch {}
+}
+function drawSwatches(){
+  const box = $("swatches"); box.textContent = "";
+  for (const [id, name, hex] of THEMES){
+    const b = document.createElement("button"); b.type = "button"; b.className = "swatch"; b.setAttribute("aria-pressed", mine.theme === id);
+    const i = document.createElement("i"); i.style.background = hex; b.append(i, name);
+    b.onclick = async () => {
+      mine.theme = id; applyTheme(id); drawSwatches();
+      const {error} = await sb.from("bingo_cards").update({theme: id}).eq("user_id", uid);
+      setStatus(error ? "Your color didn't save to your account. Check your connection and try again." : "Saved.");
+    };
+    box.append(b);
+  }
+}
 function drawSettings(){
+  drawSwatches();
   if (document.activeElement !== $("setName")) $("setName").value = mine.name;
   $("codeShow").textContent = mine.game_code; $("codePanel").hidden = !!SHARED_GAME;
   drawNotif();
@@ -879,7 +916,7 @@ async function push(){
 }
 async function load(){
   const [{data, error}, ch, ev, cz] = await Promise.all([
-    sb.from("bingo_cards").select("user_id,game_code,name,squares,levels,ratings,marks,locked,notify"),
+    sb.from("bingo_cards").select("user_id,game_code,name,squares,levels,ratings,marks,locked,notify,theme"),
     sb.from("bingo_challenges").select("id,card_user,square,by_user,by_name,note"),
     sb.from("bingo_events").select("id,user_id,name,square,level,created").order("created", {ascending: false}).limit(30),
     sb.from("bingo_cheers").select("event_id,by_user,by_name")
@@ -897,6 +934,7 @@ async function load(){
   }
   if (!timer && !busy) mine = me; else mine.locked = me.locked;
   cards = rows.filter(r => r.user_id !== uid && r.game_code === mine.game_code); cards.push(mine);
+  applyTheme(mine.theme);
   drawAll();
   return true;
 }
