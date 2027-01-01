@@ -273,7 +273,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 
     <div id="pList" hidden>
       <div id="listWrite">
-        <label for="nameIn">Your name on the board</label>
+        <label for="nameIn">Your public name (everyone in the game sees this)</label>
         <input class="in" id="nameIn" maxlength="30" autocomplete="off">
         <p class="hint" style="margin:0 0 10px">Write 24 goals for 2027. For each one, say how long it takes and how hard it is for you. Its level is the higher of the two. When the mix is 10 easy, 9 medium and 5 hard, lock your list and the app places the goals on your card so every line is fair.</p>
         <div class="mix" id="mix"></div>
@@ -305,9 +305,19 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
     <div class="row" style="margin:0 0 10px"><button class="btn ghost" id="setBack" type="button">Back</button></div>
     <h2>Settings</h2>
     <div class="panel"><b>Appearance</b><span>Pick the main color for your app.</span><div class="swatches" id="swatches" role="group" aria-label="Main color"></div></div>
-    <div class="panel"><label for="setName">Your name on the board</label><input class="in" id="setName" maxlength="30" autocomplete="off" style="margin:0"></div>
+    <div class="panel"><label for="setName">Your public name (everyone in the game sees this)</label><input class="in" id="setName" maxlength="30" autocomplete="off" style="margin:0"></div>
     <div class="panel" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
     <div class="panel" id="codePanel"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
+  </div>
+
+  <div id="vName" hidden>
+    <h2>Pick your public name</h2>
+    <p>This is the name everyone in the game sees: on the leaderboard, your profile, pings, cheers and your share link. It doesn't have to be your real name, and we never show your Google name.</p>
+    <label for="pubName">Public name or nickname</label>
+    <input class="in" id="pubName" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Like Jay B or Captain Cardio">
+    <div class="row" style="margin:0"><button class="btn ghost" id="rollName" type="button">Random name</button><button class="btn" id="saveName" type="button">Use this name</button></div>
+    <p class="err" id="nameErr" role="alert"></p>
+    <p class="hint">You can change it later in Settings.</p>
   </div>
 
   <div id="vRules" class="rules" hidden>
@@ -445,7 +455,7 @@ const ORDER = [...Array(25).keys()].filter(i => i !== 12);
 let events = [], cheers = [];
 let sb = null, uid = null, firstName = "", cards = [], chals = [], mine = null;
 
-const blank = code => ({user_id: uid, name: firstName, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, theme: "pink", game_code: code});
+const blank = code => ({user_id: uid, name: "", name_set: false, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, theme: "pink", game_code: code});
 function norm(r){
   const sq = Array.isArray(r.squares) ? r.squares : [], lv = Array.isArray(r.levels) ? r.levels : [], rt = Array.isArray(r.ratings) ? r.ratings : [];
   return {user_id: r.user_id, game_code: typeof r.game_code === "string" ? r.game_code : "", name: typeof r.name === "string" ? r.name : "",
@@ -454,7 +464,7 @@ function norm(r){
     ratings: Array.from({length: 25}, (_, i) => typeof rt[i] === "string" && /^[123 ][123 ]$/.test(rt[i]) ? rt[i] : ""),
     marks: r.marks && typeof r.marks === "object" && !Array.isArray(r.marks) ? {...r.marks} : {},
     locked: !!r.locked, notify: r.notify !== false, theme: typeof r.theme === "string" ? r.theme : "pink",
-    photo: typeof r.photo === "string" ? r.photo : "", share_id: typeof r.share_id === "string" ? r.share_id : ""};
+    name_set: !!r.name_set, photo: typeof r.photo === "string" ? r.photo : "", share_id: typeof r.share_id === "string" ? r.share_id : ""};
 }
 const isOn = (c, i) => i === 12 || (c.locked && !!c.marks[i] && !!c.squares[i].trim());
 function score(c){
@@ -532,7 +542,7 @@ function counts(c){
   for (const i of ORDER){ if (!c.squares[i].trim()) continue; n.filled++; if (MIX[c.levels[i]] && okRating(c.ratings[i])) n[c.levels[i]]++; else n.unlabeled++; }
   return n;
 }
-const label = c => c.name.trim() || "Player";
+const label = c => (c.user_id === "shared" || c.name_set ? c.name.trim() : "") || "Player";
 // ---- profile photos ----
 const photoUrl = c => /^[0-9a-f-]{36}\/avatar\.jpg\?v=\d{1,15}$/.test(c.photo || "") ? SB_URL + "/storage/v1/object/public/avatars/" + c.photo : "";
 function avatar(c, cls = "av"){
@@ -808,7 +818,7 @@ function challengeForm(li, c, i){
   const inp = document.createElement("input"); inp.className = "in"; inp.maxLength = 200; inp.autocomplete = "off"; inp.placeholder = "Why? (optional)"; inp.setAttribute("aria-label", "Why you're challenging this level");
   const go = btn("Send challenge", "btn", async () => {
     go.disabled = true;
-    const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, by_name: (mine.name.trim() || firstName).slice(0, 30), note: inp.value.trim().slice(0, 200), created: Date.now()});
+    const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, note: inp.value.trim().slice(0, 200), created: Date.now()});
     if (error){ go.disabled = false; setStatus("That challenge didn't save. They may have just locked their list."); return; }
     document.activeElement?.blur(); await load();
   });
@@ -879,6 +889,33 @@ $("mShare").onclick = shareProgress;
 $("shareBtn").onclick = shareProgress;
 $("setBack").onclick = () => show("home");
 $("setName").addEventListener("input", e => { mine.name = e.target.value.slice(0, 30); save(); });
+$("setName").addEventListener("blur", e => { if (!mine.name.trim()){ mine.name = e.target.value = lastName; save(); } });
+$("nameIn").addEventListener("blur", e => { if (mine && !mine.name.trim()){ mine.name = e.target.value = lastName; drawCard(); save(); } });
+// ---- public name ----
+let lastName = "";
+const NAME_A = ["Bold","Brave","Cosmic","Dapper","Epic","Fearless","Fuzzy","Golden","Happy","Jolly","Lucky","Mighty","Nimble","Plucky","Rad","Sassy","Sneaky","Sparkly","Speedy","Sunny","Turbo","Witty","Zesty","Chill"];
+const NAME_B = ["Otter","Falcon","Panda","Taco","Comet","Penguin","Moose","Narwhal","Pickle","Raccoon","Walrus","Waffle","Yeti","Koala","Llama","Dragon","Badger","Meatball","Cactus","Rocket","Pretzel","Hedgehog","Noodle","Bison"];
+const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
+const randomName = () => pick(NAME_A) + " " + pick(NAME_B);
+function askName(){
+  view = "name";
+  for (const id of ["vHome", "vProf", "vRules", "vSettings"]) $(id).hidden = true;
+  $("vName").hidden = false; $("nameErr").textContent = "";
+  $("pubName").value = mine.name_set ? mine.name : "";
+  drawMenuHead();
+}
+$("rollName").onclick = () => { $("pubName").value = randomName(); $("nameErr").textContent = ""; $("saveName").textContent = "Use this name"; };
+$("saveName").onclick = async () => {
+  const n = $("pubName").value.replace(/\s+/g, " ").trim().slice(0, 30);
+  if (n.length < 2){ $("nameErr").textContent = "Type a name with at least 2 letters, or tap Random name."; return; }
+  $("saveName").disabled = true;
+  const {error} = await sb.from("bingo_cards").update({name: n, name_set: true}).eq("user_id", uid);
+  $("saveName").disabled = false;
+  if (error){ $("nameErr").textContent = "That didn't save. Check your connection and try again."; return; }
+  mine.name = lastName = n; mine.name_set = true; setStatus("");
+  goHome();
+};
+$("pubName").addEventListener("keydown", e => { if (e.key === "Enter") $("saveName").click(); });
 $("rulesBack").onclick = () => show("home");
 
 // ---- views and tabs ----
@@ -892,7 +929,7 @@ $("tProg").onclick = () => setTab("prog");
 $("tList").onclick = () => setTab("list");
 function show(which){
   view = which;
-  $("vHome").hidden = which !== "home"; $("vProf").hidden = which !== "prof"; $("vRules").hidden = which !== "rules"; $("vSettings").hidden = which !== "settings";
+  $("vHome").hidden = which !== "home"; $("vProf").hidden = which !== "prof"; $("vRules").hidden = which !== "rules"; $("vSettings").hidden = which !== "settings"; $("vName").hidden = which !== "name";
   if (which !== "home") scrollTo({top: 0});
   drawAll();
 }
@@ -930,7 +967,8 @@ function drawSettings(){
   drawNotif();
 }
 function goHome(){
-  view = "home"; $("vHome").hidden = false; $("vProf").hidden = true; $("vRules").hidden = true; $("vSettings").hidden = true;
+  if (!mine.name_set) return askName();
+  view = "home"; $("vName").hidden = true; drawMenuHead(); $("vHome").hidden = false; $("vProf").hidden = true; $("vRules").hidden = true; $("vSettings").hidden = true;
   setTab(mine.locked ? "prog" : "list"); drawCard(); intro();
 }
 
@@ -1008,7 +1046,7 @@ function drawFeed(){
     else b.onclick = async () => {
       b.disabled = true;
       const {error} = did ? await sb.from("bingo_cheers").delete().eq("event_id", e.id).eq("by_user", uid)
-        : await sb.from("bingo_cheers").insert({event_id: e.id, by_name: (mine.name.trim() || firstName).slice(0, 30), created: Date.now()});
+        : await sb.from("bingo_cheers").insert({event_id: e.id, created: Date.now()});
       if (error) setStatus("That cheer didn't save. Check your connection and try again.");
       await load();
     };
@@ -1034,7 +1072,7 @@ async function push(){
 }
 async function load(){
   const [{data, error}, ch, ev, cz] = await Promise.all([
-    sb.from("bingo_cards").select("user_id,game_code,name,squares,levels,ratings,marks,locked,notify,theme,photo,share_id"),
+    sb.from("bingo_cards").select("user_id,game_code,name,name_set,squares,levels,ratings,marks,locked,notify,theme,photo,share_id"),
     sb.from("bingo_challenges").select("id,card_user,square,by_user,by_name,note"),
     sb.from("bingo_events").select("id,user_id,name,square,level,created").order("created", {ascending: false}).limit(30),
     sb.from("bingo_cheers").select("event_id,by_user,by_name")
@@ -1053,6 +1091,8 @@ async function load(){
   if (!timer && !busy) mine = me; else mine.locked = me.locked;
   cards = rows.filter(r => r.user_id !== uid && r.game_code === mine.game_code); cards.push(mine);
   applyTheme(mine.theme);
+  if (mine.name.trim()) lastName = mine.name.trim();
+  if (!mine.name_set && view !== "name" && !$("app").hidden) return askName(), true;
   drawAll();
   return true;
 }
