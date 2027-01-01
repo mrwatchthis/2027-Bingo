@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="2027 Bingo">
 <title>2027 Bingo</title>
+<script>try{const t=localStorage.getItem("bingo2027.theme");if(t&&t!=="pink")document.documentElement.dataset.color=t}catch{}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -26,6 +27,15 @@
 --dab:light-dark(rgba(200,29,94,.85),rgba(255,92,150,.8));
 --win:#ffd23f;--near:#2bb3ff;
 --e:#2f9e6a;--m:#e08a00;--h:#7b3fe4}
+/* Appearance: each person's main color, picked in Settings */
+:root[data-color=black]{--bg:#141218;--band:#2a2533;--head:#fff;--let:#ff5c96;--btnInk:#141218}
+:root[data-color=white]{--bg:#f4f1f6;--band:#e3dbe8;--head:#1d0b14;--let:#c81d5e;--btnInk:#fff}
+:root[data-color=white] .banner.hit,:root[data-color=white] .err{color:#c81d5e}
+:root[data-color=red]{--bg:#c62828;--band:#9e1c1c;--head:#fff;--let:#c62828}
+:root[data-color=orange]{--bg:#c2410c;--band:#9a3412;--head:#fff;--let:#c2410c}
+:root[data-color=green]{--bg:#1e8449;--band:#166a3a;--head:#fff;--let:#1e8449}
+:root[data-color=blue]{--bg:#1d5fd1;--band:#164aa6;--head:#fff;--let:#1d5fd1}
+:root[data-color=purple]{--bg:#6a3fd1;--band:#5330a8;--head:#fff;--let:#6a3fd1}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--head);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 main{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
@@ -35,10 +45,40 @@ h3{font-weight:700;font-size:18px;margin:16px 0 4px}
 button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menuwrap{position:relative}
+.menubtn{width:44px;height:44px;border-radius:12px;border:2px solid var(--head);background:transparent;color:var(--head);display:grid;place-items:center;padding:0}
+.menubtn svg{width:24px;height:24px}
+.menubtn:focus-visible,.menu button:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+.menu{position:absolute;right:0;top:52px;z-index:20;min-width:190px;background:var(--card);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;padding:0 12px;text-align:left}
+.menu button:hover{background:var(--line)}
+.menu svg{width:20px;height:20px;flex:none}
+.mhead{display:flex;align-items:center;gap:10px;padding:6px 6px 10px 12px;border-bottom:1px solid var(--line);margin:0 0 6px}
+.mhead span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .avbtn{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;flex:none;justify-content:center;position:relative;background:var(--line)}
+.menu .avbtn .av{width:52px;height:52px}
+.menu .avbtn::after{content:"+";position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--let);color:#fff;font:900 15px/20px Rubik,system-ui,sans-serif;text-align:center;border:2px solid var(--card)}
+.av{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--let);color:#fff;font-weight:900;flex:none;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.sq.free .ph{position:absolute;inset:6%;border-radius:50%;overflow:hidden;z-index:1}
+.sq.free .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sq.free.hasph .t{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);z-index:2;font-size:10px;background:var(--win);color:#1d0b14;border-radius:6px;padding:1px 5px}
+.cname{display:flex;align-items:center;justify-content:center;gap:8px}
+.sharebtn{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;flex:none}
+.sharebtn svg{width:18px;height:18px}
+.sharebtn:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+.linkbox{word-break:break-all;background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;margin:8px 0 0;font-size:14px}
+.cmini i.ph{padding:0;overflow:hidden;border-radius:50%}.cmini i.ph img{width:100%;height:100%;object-fit:cover}
+#vSettings .panel{margin:0 0 12px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.swatch{min-height:64px;border-radius:14px;border:3px solid transparent;background:var(--card);color:var(--ink);font:700 13px/1.2 Rubik,system-ui,sans-serif;display:grid;justify-items:center;gap:4px;padding:8px 4px}
+.swatch i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.swatch[aria-pressed=true]{border-color:var(--win)}
+.swatch:focus-visible{outline:3px solid var(--win);outline-offset:2px}
 .link{background:none;border:0;color:var(--head);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
 .tabs{display:flex;gap:6px;margin:0 0 12px}
 .tabs button{flex:1;min-height:44px;border-radius:22px;border:2px solid var(--head);background:transparent;color:var(--head);font-weight:700;padding:0 6px}
-.tabs button[aria-selected=true]{background:var(--head);color:#1d0b14}
+.tabs button[aria-selected=true]{background:var(--head);color:var(--btnInk,#1d0b14)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .stat{background:var(--band);border-radius:14px;padding:8px 10px}
 .stat b{display:block;font-size:26px;font-weight:900;line-height:1.1}
@@ -86,7 +126,7 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 .in{width:100%;font:16px Rubik,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid transparent;background:var(--card);color:var(--ink);min-height:44px;margin:0 0 10px}
 .in:focus{outline:none;border-color:var(--win)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--head);color:#1d0b14;font-weight:700}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--head);color:var(--btnInk,#1d0b14);font-weight:700}
 .btn.ghost{background:transparent;color:var(--head);border:2px solid var(--head)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,.tabs button:focus-visible,.player:focus-visible,.lvl button:focus-visible{outline:3px solid var(--win);outline-offset:2px}
@@ -106,6 +146,8 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 .board{display:grid;gap:10px}
 .player{display:grid;grid-template-columns:auto 56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);color:var(--ink);border:0;border-radius:16px;padding:12px;text-align:left;width:100%}
 .rank{font-weight:900;font-size:22px;color:var(--let);width:1.6em;text-align:center}
+.pname .av{width:28px;height:28px;font-size:14px;margin-right:8px}
+.prof h2{display:flex;align-items:center;gap:12px}.prof h2 .av{width:56px;height:56px;font-size:24px}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:56px}
 .mini i{aspect-ratio:1;border-radius:2px;background:var(--line)}
 .mini i.on{background:var(--let)}.mini i.win{background:var(--win)}.mini i.near{box-shadow:inset 0 0 0 2px var(--near)}
@@ -185,11 +227,21 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
 </section>
 
 <section id="app" hidden>
-  <div class="top"><h1>2027 Bingo</h1><button class="link" id="signout" type="button">Sign out</button></div>
+  <div class="top"><h1>2027 Bingo</h1>
+    <div class="menuwrap">
+      <button class="menubtn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <div class="mhead"><span id="mName"></span><button type="button" class="avbtn" role="menuitem" id="avatarBtn" aria-label="Choose your profile photo"></button></div>
+        <button type="button" role="menuitem" id="mShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share my progress</button>
+        <button type="button" role="menuitem" id="mSettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Settings</button>
+        <button type="button" role="menuitem" id="signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign out</button>
+      </div>
+    </div>
+  </div>
 
   <div id="vHome">
     <div class="card" id="card">
-      <div class="cname" id="cname"></div>
+      <div class="cname"><span id="cname"></span><button type="button" class="sharebtn" id="shareBtn" aria-label="Share my progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="letters"><div>2</div><div>0</div><div>2</div><div>7</div><div>★</div></div>
       <div class="grid" id="grid"></div>
     </div>
@@ -216,14 +268,12 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
       <div class="board" id="board"></div>
       <h2>Recently completed</h2>
       <div class="feed" id="feed"></div>
-      <div class="panel" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
-      <div class="panel" id="codePanel"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
       <p><button class="link" id="openRules" type="button">How the game works</button></p>
     </div>
 
     <div id="pList" hidden>
       <div id="listWrite">
-        <label for="nameIn">Your name on the board</label>
+        <label for="nameIn">Your public name (everyone in the game sees this)</label>
         <input class="in" id="nameIn" maxlength="30" autocomplete="off">
         <p class="hint" style="margin:0 0 10px">Write 24 goals for 2027. For each one, say how long it takes and how hard it is for you. Its level is the higher of the two. When the mix is 10 easy, 9 medium and 5 hard, lock your list and the app places the goals on your card so every line is fair.</p>
         <div class="mix" id="mix"></div>
@@ -249,6 +299,25 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
     <div class="row"><button class="btn ghost" id="pfGoals" type="button">See their goals</button></div>
     <p class="hint" id="pfHint"></p>
     <ol class="list" id="pfList" hidden></ol>
+  </div>
+
+  <div id="vSettings" hidden>
+    <div class="row" style="margin:0 0 10px"><button class="btn ghost" id="setBack" type="button">Back</button></div>
+    <h2>Settings</h2>
+    <div class="panel"><b>Appearance</b><span>Pick the main color for your app.</span><div class="swatches" id="swatches" role="group" aria-label="Main color"></div></div>
+    <div class="panel"><label for="setName">Your public name (everyone in the game sees this)</label><input class="in" id="setName" maxlength="30" autocomplete="off" style="margin:0"></div>
+    <div class="panel" id="notifPanel"><b>Pings</b><span id="notifText">Get a ping on this phone when someone in your game finishes a square.</span><div class="row"><button class="btn" id="notifBtn" type="button">Turn on pings</button></div><p class="hint" id="notifHint"></p></div>
+    <div class="panel" id="codePanel"><b>Your game code</b><span class="code" id="codeShow"></span><span>Send this code to friends so they can join your game.</span><div class="row"><button class="btn" id="copyCode" type="button">Copy code</button></div></div>
+  </div>
+
+  <div id="vName" hidden>
+    <h2>Pick your public name</h2>
+    <p>This is the name everyone in the game sees: on the leaderboard, your profile, pings, cheers and your share link. It doesn't have to be your real name, and we never show your Google name.</p>
+    <label for="pubName">Public name or nickname</label>
+    <input class="in" id="pubName" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Like Jay B or Captain Cardio">
+    <div class="row" style="margin:0"><button class="btn ghost" id="rollName" type="button">Random name</button><button class="btn" id="saveName" type="button">Use this name</button></div>
+    <p class="err" id="nameErr" role="alert"></p>
+    <p class="hint">You can change it later in Settings.</p>
   </div>
 
   <div id="vRules" class="rules" hidden>
@@ -284,9 +353,14 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
     <ul id="badgeRules"></ul>
     <h3>Pings and cheers</h3>
     <ul>
-      <li>When someone finishes a square, everyone else in the game gets a ping. Turn pings on or off for yourself on the Progress tab.</li>
+      <li>When someone finishes a square, everyone else in the game gets a ping. Turn pings on or off for yourself in Settings, under the menu at the top right.</li>
       <li>On iPhone, pings work once 2027 Bingo is on your Home Screen and opened from there.</li>
       <li>Finished squares show under Recently completed on the Progress tab, where you can cheer them.</li>
+    </ul>
+    <h3>Your photo and sharing</h3>
+    <ul>
+      <li>Tap the round bubble at the top of the menu to pick your photo. It shows in the middle of your card, on your profile and on the leaderboard.</li>
+      <li>Tap the share button on your card, or the middle square, to text a link to your progress. Anyone with the link can see your points, bingos, stickers and which squares are done, but never your goals.</li>
     </ul>
     <h3>Winning</h3>
     <ul>
@@ -297,6 +371,21 @@ label{display:block;font-size:13px;margin:0 0 4px;opacity:.92}
     </ul>
   </div>
   <p class="note" id="status"></p>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+</section>
+
+<section id="shared" hidden>
+  <div class="top"><h1>2027 Bingo</h1></div>
+  <div class="prof">
+    <h2 id="shName"></h2>
+    <div class="prow">
+      <div class="cmini" id="shCard" aria-label="Their card, finished squares filled in"></div>
+      <div><div class="bigpts"><b id="shPts">0</b><span>points</span></div><p class="pstat" id="shStat"></p></div>
+    </div>
+    <div class="badges" id="shBadges"></div>
+  </div>
+  <p class="hint" id="shNote">This is a view-only look at their 2027 Bingo card. Their goals stay private.</p>
+  <div class="row"><a class="btn" id="shOpen" href="./" style="display:inline-grid;place-items:center;text-decoration:none">Make your own card</a></div>
 </section>
 
 </main>
@@ -366,7 +455,7 @@ const ORDER = [...Array(25).keys()].filter(i => i !== 12);
 let events = [], cheers = [];
 let sb = null, uid = null, firstName = "", cards = [], chals = [], mine = null;
 
-const blank = code => ({user_id: uid, name: firstName, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, game_code: code});
+const blank = code => ({user_id: uid, name: "", name_set: false, squares: Array(25).fill(""), levels: Array(25).fill(""), ratings: Array(25).fill(""), marks: {}, locked: false, theme: "pink", game_code: code});
 function norm(r){
   const sq = Array.isArray(r.squares) ? r.squares : [], lv = Array.isArray(r.levels) ? r.levels : [], rt = Array.isArray(r.ratings) ? r.ratings : [];
   return {user_id: r.user_id, game_code: typeof r.game_code === "string" ? r.game_code : "", name: typeof r.name === "string" ? r.name : "",
@@ -374,7 +463,8 @@ function norm(r){
     levels: Array.from({length: 25}, (_, i) => MIX[lv[i]] ? lv[i] : ""),
     ratings: Array.from({length: 25}, (_, i) => typeof rt[i] === "string" && /^[123 ][123 ]$/.test(rt[i]) ? rt[i] : ""),
     marks: r.marks && typeof r.marks === "object" && !Array.isArray(r.marks) ? {...r.marks} : {},
-    locked: !!r.locked, notify: r.notify !== false};
+    locked: !!r.locked, notify: r.notify !== false, theme: typeof r.theme === "string" ? r.theme : "pink",
+    name_set: !!r.name_set, photo: typeof r.photo === "string" ? r.photo : "", share_id: typeof r.share_id === "string" ? r.share_id : ""};
 }
 const isOn = (c, i) => i === 12 || (c.locked && !!c.marks[i] && !!c.squares[i].trim());
 function score(c){
@@ -452,7 +542,16 @@ function counts(c){
   for (const i of ORDER){ if (!c.squares[i].trim()) continue; n.filled++; if (MIX[c.levels[i]] && okRating(c.ratings[i])) n[c.levels[i]]++; else n.unlabeled++; }
   return n;
 }
-const label = c => c.name.trim() || "Player";
+const label = c => (c.user_id === "shared" || c.name_set ? c.name.trim() : "") || "Player";
+// ---- profile photos ----
+const photoUrl = c => /^[0-9a-f-]{36}\/avatar\.jpg\?v=\d{1,15}$/.test(c.photo || "") ? SB_URL + "/storage/v1/object/public/avatars/" + c.photo : "";
+function avatar(c, cls = "av"){
+  const a = document.createElement("span"); a.className = cls; a.setAttribute("aria-hidden", "true");
+  const u = photoUrl(c);
+  if (u){ const im = document.createElement("img"); im.src = u; im.alt = ""; im.onerror = () => { im.remove(); a.textContent = label(c)[0].toUpperCase(); }; a.append(im); }
+  else a.textContent = label(c)[0].toUpperCase();
+  return a;
+}
 const chalsFor = (c, i) => chals.filter(x => x.card_user === c.user_id && (i === undefined || x.square === i));
 // ---- main screen ----
 let view = "home", tab = "prog", profUser = null, showGoals = false, sel = -1;
@@ -482,6 +581,11 @@ function drawCard(){
     b.classList.toggle("win", s.win.has(i));
     b.classList.toggle("near", c.locked && s.near.has(i) && !s.win.has(i));
   });
+  const fr = cells[12], u = photoUrl(c); fr.classList.toggle("hasph", !!u);
+  let ph = fr.querySelector(".ph");
+  if (u && !ph){ ph = document.createElement("span"); ph.className = "ph"; ph.append(document.createElement("img")); fr.prepend(ph); }
+  if (ph && !u) ph.remove(); else if (u && ph.firstChild.getAttribute("src") !== u){ ph.firstChild.src = u; ph.firstChild.alt = ""; }
+  fr.setAttribute("aria-label", "Free space" + (u ? ", with your photo. Tap to share your progress" : ". Tap to share your progress"));
   $("card").classList.toggle("writing", !c.locked);
   $("card").classList.toggle("black", c.locked && s.blackout);
   $("cname").textContent = c.name.trim() ? c.name.trim() + "'s card" : "Your card";
@@ -507,7 +611,7 @@ function toggle(i){
 }
 grid.addEventListener("click", e => {
   const b = e.target.closest("button.sq"); if (!b) return; const i = +b.dataset.i;
-  if (i === 12) return detail("Free space", "The middle square is already done, and it counts for every line through it.");
+  if (i === 12) return detail("Free space", "The middle square is already done, and it counts for every line through it. Your photo goes here; pick one from the menu at the top right.", btn("Share my progress", "btn", shareProgress));
   if (!mine.locked){ intro(); return; }
   showSquare(i);
 });
@@ -526,8 +630,7 @@ function drawProgress(){
   if (!got.length){ const p = document.createElement("p"); p.className = "hint"; p.style.margin = "0"; p.textContent = "None yet."; wins.append(p); }
   for (const g of got){ const sp = document.createElement("span"); sp.className = "chip win"; sp.textContent = g; wins.append(sp); }
   drawBadges(mine, s);
-  drawBoard(); drawFeed(); drawNotif();
-  $("codeShow").textContent = mine.game_code; $("codePanel").hidden = !!SHARED_GAME;
+  drawBoard(); drawFeed();
 }
 
 // ---- my list ----
@@ -658,7 +761,7 @@ function drawBoard(){
     const m = document.createElement("span"); m.className = "mini";
     for (let i = 0; i < 25; i++){ const d = document.createElement("i"); if (isOn(c, i)) d.className = "on"; if (s.win.has(i)) d.className = "win"; else if (c.locked && s.near.has(i)) d.classList.add("near"); m.append(d); }
     const t = document.createElement("span");
-    const n = document.createElement("span"); n.className = "pname"; n.textContent = label(c);
+    const n = document.createElement("span"); n.className = "pname"; n.append(avatar(c), label(c));
     if (c.user_id === uid){ const y = document.createElement("span"); y.className = "you"; y.textContent = "you"; n.append(y); }
     const l = document.createElement("span"); l.className = "pline" + (s.bingos && c.locked ? " hit" : "");
     const nch = c.locked ? 0 : chalsFor(c).length;
@@ -672,15 +775,22 @@ function drawBoard(){
     board.append(b);
   });
 }
+function miniCard(c, s, g){
+  for (let i = 0; i < 25; i++){
+    const d = document.createElement("i"); if (isOn(c, i)) d.className = "on"; if (s.win.has(i)) d.className = "win"; else if (c.locked && s.near.has(i)) d.classList.add("near");
+    if (i === 12){ const u = photoUrl(c); if (u){ d.className = "ph"; const im = document.createElement("img"); im.src = u; im.alt = ""; d.append(im); } else d.textContent = "★"; }
+    g.append(d);
+  }
+}
 function drawProfile(){
   const c = cards.find(x => x.user_id === profUser); if (!c) return show("home");
   const s = full(c);
-  $("pfName").textContent = label(c);
+  $("pfName").textContent = ""; $("pfName").append(avatar(c), label(c));
   $("pfPts").textContent = s.pts;
   $("pfStat").textContent = !c.locked ? "Still writing their list." :
     (s.blackout ? "Blackout! " : s.x ? "X bingo. " : "") + s.bingos + (s.bingos === 1 ? " bingo · " : " bingos · ") + s.done + " of 24 done" + (s.away ? " · " + s.away + " from the next bingo" : "");
   const g = $("pfCard"); g.textContent = "";
-  for (let i = 0; i < 25; i++){ const d = document.createElement("i"); if (isOn(c, i)) d.className = "on"; if (s.win.has(i)) d.className = "win"; else if (c.locked && s.near.has(i)) d.classList.add("near"); if (i === 12) d.textContent = "★"; g.append(d); }
+  miniCard(c, s, g);
   drawBadges(c, s, $("pfBadges"));
   const st = c.locked ? streak(c) : 0;
   $("pfStreak").textContent = !c.locked ? "" : st ? "🔥 " + st + "-month streak" : "No monthly streak right now.";
@@ -708,7 +818,7 @@ function challengeForm(li, c, i){
   const inp = document.createElement("input"); inp.className = "in"; inp.maxLength = 200; inp.autocomplete = "off"; inp.placeholder = "Why? (optional)"; inp.setAttribute("aria-label", "Why you're challenging this level");
   const go = btn("Send challenge", "btn", async () => {
     go.disabled = true;
-    const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, by_name: (mine.name.trim() || firstName).slice(0, 30), note: inp.value.trim().slice(0, 200), created: Date.now()});
+    const {error} = await sb.from("bingo_challenges").insert({card_user: c.user_id, square: i, note: inp.value.trim().slice(0, 200), created: Date.now()});
     if (error){ go.disabled = false; setStatus("That challenge didn't save. They may have just locked their list."); return; }
     document.activeElement?.blur(); await load();
   });
@@ -717,6 +827,95 @@ function challengeForm(li, c, i){
 $("pfGoals").onclick = () => { showGoals = !showGoals; drawProfile(); };
 $("pfBack").onclick = () => show("home");
 $("openRules").onclick = () => show("rules");
+function closeMenu(){ $("menu").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false"); }
+$("menuBtn").onclick = e => { e.stopPropagation(); const open = $("menu").hidden; $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", String(open)); if (open) $("mSettings").focus(); };
+document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest(".menuwrap")) closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("menu").hidden){ closeMenu(); $("menuBtn").focus(); } });
+$("mSettings").onclick = () => { closeMenu(); show("settings"); };
+function drawMenuHead(){
+  if (!mine) return;
+  $("mName").textContent = label(mine);
+  const b = $("avatarBtn"); b.textContent = ""; b.append(avatar(mine));
+  b.setAttribute("aria-label", photoUrl(mine) ? "Change your profile photo" : "Choose your profile photo");
+}
+$("avatarBtn").onclick = () => { closeMenu(); $("photoIn").click(); };
+$("photoIn").addEventListener("change", async e => {
+  const f = e.target.files?.[0]; e.target.value = ""; if (!f || !mine) return;
+  setStatus("Saving your photo…");
+  try {
+    const blob = await squarePhoto(f, 320);
+    const path = uid + "/avatar.jpg";
+    const up = await sb.storage.from("avatars").upload(path, blob, {upsert: true, contentType: "image/jpeg", cacheControl: "3600"});
+    if (up.error) throw up.error;
+    const photo = path + "?v=" + Date.now();
+    const {error} = await sb.from("bingo_cards").update({photo}).eq("user_id", uid);
+    if (error) throw error;
+    mine.photo = photo; drawAll(); setStatus("Your photo is saved.");
+  } catch (err){ setStatus("Your photo didn't save. Try a different picture, or check your connection."); }
+});
+function squarePhoto(file, size){
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const side = Math.min(im.naturalWidth, im.naturalHeight); if (!side){ URL.revokeObjectURL(url); return no(new Error("empty")); }
+      const cv = document.createElement("canvas"); cv.width = cv.height = size;
+      cv.getContext("2d").drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? ok(b) : no(new Error("encode")), "image/jpeg", 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("decode")); };
+    im.src = url;
+  });
+}
+const shareLink = () => location.origin + location.pathname + "?s=" + mine.share_id;
+async function shareProgress(){
+  closeMenu();
+  if (!mine?.share_id){ setStatus("Your share link isn't ready yet. Reload and try again."); return; }
+  const s = full(mine), url = shareLink();
+  const text = label(mine) + "'s 2027 Bingo: " + s.pts + " points, " + s.bingos + (s.bingos === 1 ? " bingo" : " bingos") + " and " + s.done + " of 24 squares done.";
+  if (navigator.share){
+    try { await navigator.share({title: "2027 Bingo", text, url}); return; } catch (err){ if (err?.name === "AbortError") return; }
+  }
+  let copied = false; try { await navigator.clipboard.writeText(url); copied = true; } catch {}
+  const box = document.createElement("div");
+  const l = document.createElement("div"); l.className = "linkbox"; l.textContent = url;
+  const sms = document.createElement("a"); sms.className = "btn"; sms.style.cssText = "display:inline-grid;place-items:center;text-decoration:none;margin-top:8px"; sms.textContent = "Text it";
+  sms.href = "sms:?&body=" + encodeURIComponent(text + " " + url);
+  box.append(l, sms);
+  detail("Share my progress", (copied ? "The link is copied. " : "") + "Anyone with this link can see your points, bingos and which squares are done. Your goals stay private.", box);
+  $("detail").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+$("mShare").onclick = shareProgress;
+$("shareBtn").onclick = shareProgress;
+$("setBack").onclick = () => show("home");
+$("setName").addEventListener("input", e => { mine.name = e.target.value.slice(0, 30); save(); });
+$("setName").addEventListener("blur", e => { if (!mine.name.trim()){ mine.name = e.target.value = lastName; save(); } });
+$("nameIn").addEventListener("blur", e => { if (mine && !mine.name.trim()){ mine.name = e.target.value = lastName; drawCard(); save(); } });
+// ---- public name ----
+let lastName = "";
+const NAME_A = ["Bold","Brave","Cosmic","Dapper","Epic","Fearless","Fuzzy","Golden","Happy","Jolly","Lucky","Mighty","Nimble","Plucky","Rad","Sassy","Sneaky","Sparkly","Speedy","Sunny","Turbo","Witty","Zesty","Chill"];
+const NAME_B = ["Otter","Falcon","Panda","Taco","Comet","Penguin","Moose","Narwhal","Pickle","Raccoon","Walrus","Waffle","Yeti","Koala","Llama","Dragon","Badger","Meatball","Cactus","Rocket","Pretzel","Hedgehog","Noodle","Bison"];
+const pick = a => a[crypto.getRandomValues(new Uint32Array(1))[0] % a.length];
+const randomName = () => pick(NAME_A) + " " + pick(NAME_B);
+function askName(){
+  view = "name";
+  for (const id of ["vHome", "vProf", "vRules", "vSettings"]) $(id).hidden = true;
+  $("vName").hidden = false; $("nameErr").textContent = "";
+  $("pubName").value = mine.name_set ? mine.name : "";
+  drawMenuHead();
+}
+$("rollName").onclick = () => { $("pubName").value = randomName(); $("nameErr").textContent = ""; $("saveName").textContent = "Use this name"; };
+$("saveName").onclick = async () => {
+  const n = $("pubName").value.replace(/\s+/g, " ").trim().slice(0, 30);
+  if (n.length < 2){ $("nameErr").textContent = "Type a name with at least 2 letters, or tap Random name."; return; }
+  $("saveName").disabled = true;
+  const {error} = await sb.from("bingo_cards").update({name: n, name_set: true}).eq("user_id", uid);
+  $("saveName").disabled = false;
+  if (error){ $("nameErr").textContent = "That didn't save. Check your connection and try again."; return; }
+  mine.name = lastName = n; mine.name_set = true; setStatus("");
+  goHome();
+};
+$("pubName").addEventListener("keydown", e => { if (e.key === "Enter") $("saveName").click(); });
 $("rulesBack").onclick = () => show("home");
 
 // ---- views and tabs ----
@@ -730,17 +929,46 @@ $("tProg").onclick = () => setTab("prog");
 $("tList").onclick = () => setTab("list");
 function show(which){
   view = which;
-  $("vHome").hidden = which !== "home"; $("vProf").hidden = which !== "prof"; $("vRules").hidden = which !== "rules";
+  $("vHome").hidden = which !== "home"; $("vProf").hidden = which !== "prof"; $("vRules").hidden = which !== "rules"; $("vSettings").hidden = which !== "settings"; $("vName").hidden = which !== "name";
   if (which !== "home") scrollTo({top: 0});
   drawAll();
 }
 function drawAll(){
   if (!mine) return;
+  drawMenuHead();
   if (view === "home"){ drawCard(); if (tab === "list") drawList(); else drawProgress(); }
   else if (view === "prof") drawProfile();
+  else if (view === "settings") drawSettings();
+}
+const THEMES = [["pink","Pink","#c81d5e"],["black","Black","#141218"],["white","White","#f4f1f6"],["red","Red","#c62828"],["orange","Orange","#c2410c"],["green","Green","#1e8449"],["blue","Blue","#1d5fd1"],["purple","Purple","#6a3fd1"]];
+function applyTheme(t, keep = true){
+  if (!THEMES.some(x => x[0] === t)) t = "pink";
+  if (t === "pink") delete document.documentElement.dataset.color; else document.documentElement.dataset.color = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find(x => x[0] === t)[2]);
+  if (keep) try { localStorage.setItem("bingo2027.theme", t); } catch {}
+}
+function drawSwatches(){
+  const box = $("swatches"); box.textContent = "";
+  for (const [id, name, hex] of THEMES){
+    const b = document.createElement("button"); b.type = "button"; b.className = "swatch"; b.setAttribute("aria-pressed", mine.theme === id);
+    const i = document.createElement("i"); i.style.background = hex; b.append(i, name);
+    b.onclick = async () => {
+      mine.theme = id; applyTheme(id); drawSwatches();
+      const {error} = await sb.from("bingo_cards").update({theme: id}).eq("user_id", uid);
+      setStatus(error ? "Your color didn't save to your account. Check your connection and try again." : "Saved.");
+    };
+    box.append(b);
+  }
+}
+function drawSettings(){
+  drawSwatches();
+  if (document.activeElement !== $("setName")) $("setName").value = mine.name;
+  $("codeShow").textContent = mine.game_code; $("codePanel").hidden = !!SHARED_GAME;
+  drawNotif();
 }
 function goHome(){
-  view = "home"; $("vHome").hidden = false; $("vProf").hidden = true; $("vRules").hidden = true;
+  if (!mine.name_set) return askName();
+  view = "home"; $("vName").hidden = true; drawMenuHead(); $("vHome").hidden = false; $("vProf").hidden = true; $("vRules").hidden = true; $("vSettings").hidden = true;
   setTab(mine.locked ? "prog" : "list"); drawCard(); intro();
 }
 
@@ -818,7 +1046,7 @@ function drawFeed(){
     else b.onclick = async () => {
       b.disabled = true;
       const {error} = did ? await sb.from("bingo_cheers").delete().eq("event_id", e.id).eq("by_user", uid)
-        : await sb.from("bingo_cheers").insert({event_id: e.id, by_name: (mine.name.trim() || firstName).slice(0, 30), created: Date.now()});
+        : await sb.from("bingo_cheers").insert({event_id: e.id, created: Date.now()});
       if (error) setStatus("That cheer didn't save. Check your connection and try again.");
       await load();
     };
@@ -844,7 +1072,7 @@ async function push(){
 }
 async function load(){
   const [{data, error}, ch, ev, cz] = await Promise.all([
-    sb.from("bingo_cards").select("user_id,game_code,name,squares,levels,ratings,marks,locked,notify"),
+    sb.from("bingo_cards").select("user_id,game_code,name,name_set,squares,levels,ratings,marks,locked,notify,theme,photo,share_id"),
     sb.from("bingo_challenges").select("id,card_user,square,by_user,by_name,note"),
     sb.from("bingo_events").select("id,user_id,name,square,level,created").order("created", {ascending: false}).limit(30),
     sb.from("bingo_cheers").select("event_id,by_user,by_name")
@@ -862,6 +1090,9 @@ async function load(){
   }
   if (!timer && !busy) mine = me; else mine.locked = me.locked;
   cards = rows.filter(r => r.user_id !== uid && r.game_code === mine.game_code); cards.push(mine);
+  applyTheme(mine.theme);
+  if (mine.name.trim()) lastName = mine.name.trim();
+  if (!mine.name_set && view !== "name" && !$("app").hidden) return askName(), true;
   drawAll();
   return true;
 }
@@ -922,9 +1153,27 @@ $("googBtn").addEventListener("click", async () => {
 });
 addEventListener("pageshow", e => { if (e.persisted && !$("gate").hidden) offerGoogle(); }); // swiped back from Google
 let returned = false;
+const shareId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(back.get("s") || "") ? back.get("s").toLowerCase() : "";
+async function showShared(){
+  $("gate").hidden = true; $("join").hidden = true; $("app").hidden = true; $("shared").hidden = false;
+  $("shName").textContent = "Loading…";
+  const {data, error} = await sb.rpc("shared_card", {sid: shareId});
+  if (error || !data){ $("shName").textContent = error ? "This card didn't load. Check your connection, then reload." : "This link doesn't match a card."; $("shNote").hidden = true; return; }
+  const c = norm({...data, user_id: "shared", game_code: "", squares: [], ratings: []});
+  c.squares = c.levels.map(l => l ? "x" : "");
+  applyTheme(c.theme, false);
+  document.title = label(c) + "'s 2027 Bingo";
+  const s = full(c);
+  $("shName").textContent = ""; $("shName").append(avatar(c), label(c) + "'s card");
+  $("shPts").textContent = s.pts;
+  $("shStat").textContent = !c.locked ? "Still writing their list." : (s.blackout ? "Blackout! " : s.x ? "X bingo. " : "") + s.bingos + (s.bingos === 1 ? " bingo · " : " bingos · ") + s.done + " of 24 done";
+  const g = $("shCard"); g.textContent = ""; miniCard(c, s, g);
+  drawBadges(c, s, $("shBadges"));
+}
 async function boot(){
   if (!window.supabase?.createClient){ gate(); $("signErr").textContent = "The sign-in library didn't load. Check your connection, then reload."; return; }
   sb ??= window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: "pkce"}});
+  if (shareId) return showShared();
   const {data} = await sb.auth.getSession();
   if (cameBack && location.search + location.hash) history.replaceState(null, "", location.pathname);
   if (!data?.session){
@@ -943,7 +1192,7 @@ async function signOut(){
   try { await sb.auth.signOut(); } catch {}
   uid = null; cards = []; chals = []; events = []; cheers = []; mine = null; seenGot = null; sel = -1; view = "home"; tab = "prog"; gate();
 }
-$("signout").addEventListener("click", signOut);
+$("signout").addEventListener("click", () => { closeMenu(); signOut(); });
 $("signout2").addEventListener("click", signOut);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && uid && mine) load(); });
 setInterval(() => { if (uid && mine && !document.hidden && view !== "rules" && !document.activeElement?.closest?.(".li,#nameIn")) load(); }, 30000);
